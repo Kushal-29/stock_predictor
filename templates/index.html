@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPredict AI - Indian Rupee Support</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Additional styles for currency toggle */
+        .currency-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #28a745;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+        
+        .currency-flag {
+            width: 24px;
+            height: 16px;
+            border-radius: 2px;
+        }
+        
+        .currency-display {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .exchange-rate {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        /* Calendar icon */
+        .calendar-icon {
+            cursor: pointer;
+            color: #4361ee;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        /* Dual currency display */
+        .dual-currency {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .currency-usd {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .currency-inr {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-line"></i>
+                <span>StockPredict AI 🇮🇳</span>
+                <div class="exchange-rate" id="exchangeRate">
+                    Loading...
+                </div>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+                <a href="#" onclick="toggleCurrency()" id="currencyToggle">
+                    <i class="fas fa-dollar-sign"></i> / <i class="fas fa-rupee-sign"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-text">
+                <h1>Predict Stock Trends with <span class="highlight">AI-Powered</span> Accuracy</h1>
+                <p>Advanced LSTM neural network with Indian Rupee (₹) support. Make smart investment decisions.</p>
+                <div class="stats">
+                    <div class="stat">
+                        <h3>95%+</h3>
+                        <p>Model Accuracy</p>
+                    </div>
+                    <div class="stat">
+                        <h3>₹ INR</h3>
+                        <p>Rupee Conversion</p>
+                    </div>
+                    <div class="stat">
+                        <h3>24/7</h3>
+                        <p>Real-time Analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Predictor Section -->
+    <main class="main-container">
+        <!-- Input Section -->
+        <section class="predictor-card">
+            <div class="card-header">
+                <h2><i class="fas fa-magic"></i> Stock Prediction Dashboard</h2>
+                <p>Enter stock symbol and prediction period</p>
+            </div>
+            
+            <div class="input-section">
+                <!-- Currency Toggle -->
+                <div class="currency-toggle">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="https://flagcdn.com/w20/us.png" class="currency-flag" alt="USD">
+                        <span>USD</span>
+                    </div>
+                    
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="currencySwitch" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="https://flagcdn.com/w20/in.png" class="currency-flag" alt="INR">
+                        <span>INR (₹)</span>
+                    </div>
+                    
+                    <div class="currency-display" id="currencyDisplay">
+                        Showing: Indian Rupee (₹)
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-with-icon">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="stockInput" placeholder="Enter stock symbol (e.g., AAPL, RELIANCE.NS, TCS.NS)" value="AAPL">
+                    </div>
+                    <div class="input-with-icon" style="position: relative;">
+                       <!--<i class="fas fa-calendar calendar-icon" onclick="openCalendar()"></i>-->
+                        <input type="text" id="daysInput" placeholder="Select end date" value="30">
+                        <small style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #666;">days</small>
+                    </div>
+                    <button id="predictBtn" class="predict-button">
+                        <i class="fas fa-bolt"></i> Generate Prediction
+                    </button>
+                </div>
+                
+                <div class="stock-info" id="stockInfo">
+                    <!-- Stock info will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Loading Animation -->
+            <div id="loading" class="loading-container" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Training AI model and analyzing patterns...</p>
+                <div class="loading-steps">
+                    <span class="step active">Fetching data</span>
+                    <span class="step">Processing</span>
+                    <span class="step">Training model</span>
+                    <span class="step">Generating forecast</span>
+                </div>
+                <div id="progressTime" style="margin-top: 10px; font-size: 0.9em; color: #666;"></div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" style="display: none;">
+                <!-- Charts will be inserted here -->
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features-section">
+            <h2>Why Choose Our Predictor?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Advanced LSTM AI</h3>
+                    <p>Uses Long Short-Term Memory neural networks for accurate time-series forecasting.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <h3>INR Support</h3>
+                    <p>Real-time USD to Indian Rupee conversion for Indian investors.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>Calendar Integration</h3>
+                    <p>Select specific dates for prediction with our built-in calendar.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Real-time Data</h3>
+                    <p>Live data from Yahoo Finance with automatic updates.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <h2>How It Works</h2>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Data Collection</h3>
+                    <p>Fetch historical stock data with proper date handling</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Currency Conversion</h3>
+                    <p>Convert prices to INR using real-time exchange rates</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>LSTM Training</h3>
+                    <p>Train neural network on historical patterns</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Prediction</h3>
+                    <p>Generate future price predictions in USD & INR</p>
+                </div>
+            </div>
+            
+            <div class="disclaimer">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p><strong>Disclaimer:</strong> Stock predictions are based on historical data and AI models. Past performance does not guarantee future results. Currency rates are approximate. Always consult with financial advisors.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3><i class="fas fa-chart-line"></i> StockPredict AI 🇮🇳</h3>
+                <p>Advanced AI-powered stock prediction with INR support</p>
+                <div id="liveExchangeRate" style="margin-top: 10px; color: #4cc9f0;"></div>
+            </div>
+            <div class="footer-section">
+                <h4>Indian Stocks</h4>
+                <a href="#" onclick="setStock('RELIANCE.NS')">Reliance</a>
+                <a href="#" onclick="setStock('TCS.NS')">TCS</a>
+                <a href="#" onclick="setStock('HDFCBANK.NS')">HDFC Bank</a>
+                <a href="#" onclick="setStock('INFY.NS')">Infosys</a>
+            </div>
+            <div class="footer-section">
+                <h4>US Stocks</h4>
+                <a href="#" onclick="setStock('AAPL')">Apple</a>
+                <a href="#" onclick="setStock('TSLA')">Tesla</a>
+                <a href="#" onclick="setStock('GOOGL')">Google</a>
+                <a href="#" onclick="setStock('MSFT')">Microsoft</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 StockPredict AI. All rights reserved. For educational purposes only.</p>
+            <p style="font-size: 0.8em; margin-top: 5px;">Exchange rates provided by external APIs</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+    <script>
+        // Global variables
+        let showINR = true;
+        let calendar;
+        let exchangeRate = 83.0;
+        
+        // Initialize calendar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize flatpickr calendar
+            calendar = flatpickr("#daysInput", {
+                mode: "single",
+                dateFormat: "Y-m-d",
+                minDate: "today",
+                maxDate: new Date().fp_incr(90), // 90 days from now
+                defaultDate: new Date().fp_incr(30),
+                onChange: function(selectedDates, dateStr, instance) {
+                    if (selectedDates.length > 0) {
+                        const today = new Date();
+                        const selectedDate = selectedDates[0];
+                        const diffTime = Math.abs(selectedDate - today);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        document.getElementById('daysInput').value = diffDays;
+                    }
+                }
+            });
+            
+            // Load exchange rate
+            updateExchangeRate();
+            
+            // Set interval to update exchange rate every 5 minutes
+            setInterval(updateExchangeRate, 300000);
+        });
+        
+        // Update exchange rate display
+        async function updateExchangeRate() {
+            try {
+                const response = await fetch('/exchange-rate');
+                const data = await response.json();
+                exchangeRate = data.usd_to_inr;
+                
+                document.getElementById('exchangeRate').innerHTML = 
+                    `1 USD = ₹${exchangeRate.toFixed(2)}`;
+                    
+                document.getElementById('liveExchangeRate').innerHTML = 
+                    `Live Rate: 1 USD = ₹${exchangeRate.toFixed(2)}`;
+            } catch (error) {
+                console.log('Using default exchange rate');
+            }
+        }
+        
+        // Open calendar
+        function openCalendar() {
+            calendar.open();
+        }
+        
+        // Set stock from footer links
+        function setStock(symbol) {
+            document.getElementById('stockInput').value = symbol;
+            loadStockInfo(symbol);
+        }
+        
+        // Currency toggle
+        document.getElementById('currencySwitch').addEventListener('change', function() {
+            showINR = this.checked;
+            document.getElementById('currencyDisplay').textContent = 
+                showINR ? 'Showing: Indian Rupee (₹)' : 'Showing: US Dollars ($)';
+            
+            // Refresh results if they exist
+            const results = document.getElementById('results');
+            if (results.style.display !== 'none') {
+                // Re-display with new currency
+                const lastData = window.lastPredictionData;
+                if (lastData) {
+                    displayResults(lastData);
+                }
+            }
+        });
+        
+        // Toggle currency in nav
+        function toggleCurrency() {
+            const switchEl = document.getElementById('currencySwitch');
+            switchEl.checked = !switchEl.checked;
+            switchEl.dispatchEvent(new Event('change'));
+        }
+        
+        // Global function to load stock info (called from scripts.js)
+        window.loadStockInfo = async function(ticker) {
+            try {
+                const response = await fetch(`/stock-info/${ticker}`);
+                const data = await response.json();
+                
+                // Format market cap
+                function formatMarketCap(cap) {
+                    if (!cap || cap === 0) return 'N/A';
+                    if (cap >= 1e12) return (cap / 1e12).toFixed(2) + 'T';
+                    if (cap >= 1e9) return (cap / 1e9).toFixed(2) + 'B';
+                    if (cap >= 1e6) return (cap / 1e6).toFixed(2) + 'M';
+                    return cap.toFixed(2);
+                }
+                
+                const inrPrice = data.inr_price || (data.current_price * exchangeRate);
+                
+                stockInfo.innerHTML = `
+                    <div class="info-item">
+                        <h4>Stock Name</h4>
+                        <div class="info-value">${data.name || ticker}</div>
+                    </div>
+                    <div class="info-item">
+                        <h4>Current Price</h4>
+                        <div class="dual-currency">
+                            <div class="currency-usd">$${(data.current_price || 0).toFixed(2)}</div>
+                            <div class="currency-inr">₹${inrPrice.toFixed(2)}</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <h4>Market Cap</h4>
+                        <div class="info-value">$${formatMarketCap(data.market_cap)}</div>
+                    </div>
+                    <div class="info-item">
+                        <h4>Sector</h4>
+                        <div class="info-value">${data.sector || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <h4>Exchange Rate</h4>
+                        <div class="info-value">1 USD = ₹${(data.exchange_rate || exchangeRate).toFixed(2)}</div>
+                    </div>
+                `;
+                
+                stockInfo.classList.add('active');
+                
+            } catch (error) {
+                console.error('Error loading stock info:', error);
+                stockInfo.innerHTML = `
+                    <div class="info-item">
+                        <h4>Stock</h4>
+                        <div class="info-value">${ticker}</div>
+                    </div>
+                    <div class="info-item">
+                        <h4>Status</h4>
+                        <div class="info-value" style="color: #f72585;">Loading...</div>
+                    </div>
+                `;
+                stockInfo.classList.add('active');
+            }
+        };
+    </script>
+</body>
+</html>
